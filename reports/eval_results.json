@@ -1,0 +1,165 @@
+[
+  {
+    "id": 1,
+    "expected": [
+      "T1059.001",
+      "T1566"
+    ],
+    "predicted": [
+      "T1059.001",
+      "T1546.007"
+    ],
+    "technique_hit": true,
+    "hallucinated": false,
+    "predicted_severity": "high",
+    "expected_min_severity": "high",
+    "severity_ok": true
+  },
+  {
+    "id": 2,
+    "expected": [
+      "T1110"
+    ],
+    "predicted": [
+      "T1021.004",
+      "T1110",
+      "T1499.002",
+      "T1563.001"
+    ],
+    "technique_hit": true,
+    "hallucinated": false,
+    "predicted_severity": "high",
+    "expected_min_severity": "medium",
+    "severity_ok": true
+  },
+  {
+    "id": 3,
+    "expected": [
+      "T1053",
+      "T1547"
+    ],
+    "predicted": [
+      "T1037.001",
+      "T1543.003",
+      "T1546.013"
+    ],
+    "technique_hit": false,
+    "hallucinated": false,
+    "predicted_severity": "high",
+    "expected_min_severity": "medium",
+    "severity_ok": true
+  },
+  {
+    "id": 4,
+    "expected": [
+      "T1048",
+      "T1071.004"
+    ],
+    "predicted": [
+      "T1557.001",
+      "T1596.001"
+    ],
+    "technique_hit": false,
+    "hallucinated": false,
+    "predicted_severity": "high",
+    "expected_min_severity": "high",
+    "severity_ok": true
+  },
+  {
+    "id": 5,
+    "expected": [
+      "T1083",
+      "T1204"
+    ],
+    "predicted": [
+      "T1127.002",
+      "T1204.002",
+      "T1546.001"
+    ],
+    "technique_hit": true,
+    "hallucinated": false,
+    "predicted_severity": "high",
+    "expected_min_severity": "medium",
+    "severity_ok": true
+  },
+  {
+    "id": 6,
+    "expected": [],
+    "predicted": [
+      "T1016",
+      "T1595.002"
+    ],
+    "technique_hit": false,
+    "hallucinated": false,
+    "predicted_severity": "low",
+    "expected_min_severity": "low",
+    "severity_ok": true
+  },
+  {
+    "id": 7,
+    "expected": [
+      "T1021",
+      "T1078"
+    ],
+    "predicted": [
+      "T1003.001",
+      "T1003.005",
+      "T1003.006",
+      "T1556.001"
+    ],
+    "technique_hit": false,
+    "hallucinated": false,
+    "predicted_severity": "high",
+    "expected_min_severity": "high",
+    "severity_ok": true
+  },
+  {
+    "id": 8,
+    "expected": [
+      "T1486"
+    ],
+    "predicted": [
+      "T1070.004",
+      "T1564.012"
+    ],
+    "technique_hit": false,
+    "hallucinated": false,
+    "predicted_severity": "high",
+    "expected_min_severity": "medium",
+    "severity_ok": true
+  },
+  {
+    "id": 9,
+    "expected": [
+      "T1566",
+      "T1598"
+    ],
+    "predicted": [
+      "T1078.002",
+      "T1566.002"
+    ],
+    "technique_hit": true,
+    "hallucinated": false,
+    "predicted_severity": "high",
+    "expected_min_severity": "low",
+    "severity_ok": true
+  },
+  {
+    "id": 10,
+    "expected": [
+      "T1055",
+      "T1091",
+      "T1555"
+    ],
+    "predicted": [
+      "T1055",
+      "T1546.010",
+      "T1546.012"
+    ],
+    "technique_hit": true,
+    "hallucinated": false,
+    "predicted_severity": "high",
+    "expected_min_severity": "high",
+    "severity_ok": true
+  }
+]
