@@ -121,5 +121,3 @@ Requires Python 3.10+, about 8 GB of RAM, and a working Ollama installation. No 
 ## Reference
 
 MITRE ATT&CK®: https://attack.mitre.org
-</ENDOFFILE
-echo "done"
