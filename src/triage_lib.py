@@ -5,6 +5,8 @@ technique IDs to catch hallucinations.
 """
 import json
 import re
+from pathlib import Path
+
 import ollama
 import chromadb
 from chromadb.utils import embedding_functions
@@ -12,10 +14,12 @@ from chromadb.utils import embedding_functions
 embed_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
     model_name="all-MiniLM-L6-v2"
 )
-client = chromadb.PersistentClient(path="data/processed/chroma_db")
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data" / "processed"
+client = chromadb.PersistentClient(path=str(DATA_DIR / "chroma_db"))
 collection = client.get_collection("attack_techniques", embedding_function=embed_fn)
 
-with open("data/processed/techniques.json", encoding="utf-8") as f:
+with (DATA_DIR / "techniques.json").open(encoding="utf-8") as f:
     all_techniques = json.load(f)
 valid_ids = {t["id"] for t in all_techniques}
 
@@ -25,13 +29,19 @@ DOMAIN_RE = re.compile(r"\b(?:[a-zA-Z0-9-]+\.)+(?:com|net|org|io|ru|cn|info|biz|
 TID_RE = re.compile(r"T\d{4}(?:\.\d{3})?")
 
 def extract_iocs(text):
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("Alert text must be a non-empty string.")
     return {
-        "ips": list(set(IP_RE.findall(text))),
-        "hashes": list(set(HASH_RE.findall(text))),
-        "domains": list(set(DOMAIN_RE.findall(text))),
+        "ips": sorted(set(IP_RE.findall(text))),
+        "hashes": sorted(set(HASH_RE.findall(text))),
+        "domains": sorted(set(DOMAIN_RE.findall(text))),
     }
 
 def retrieve_techniques(alert_text, n=5):
+    if not isinstance(alert_text, str) or not alert_text.strip():
+        raise ValueError("Alert text must be a non-empty string.")
+    if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+        raise ValueError("n must be a positive integer.")
     results = collection.query(query_texts=[alert_text], n_results=n)
     techniques = []
     for i in range(len(results["ids"][0])):
@@ -60,6 +70,7 @@ Rules:
 def triage_alert(alert_text, model="llama3.2"):
     iocs = extract_iocs(alert_text)
     candidates = retrieve_techniques(alert_text)
+    candidate_ids = {c["id"] for c in candidates}
 
     candidate_text = "\n".join(
         f"- {c['id']}: {c['name']} (tactics: {c['tactics']})" for c in candidates
@@ -88,18 +99,28 @@ Produce the triage summary as JSON."""
     try:
         result = json.loads(raw)
     except json.JSONDecodeError:
-        return {"error": "Model did not return valid JSON", "raw": raw}
+        return {"error": "Model did not return valid JSON"}
 
-    cleaned = []
-    for t in result.get("likely_techniques", []):
-        match = TID_RE.search(str(t))
-        if match:
-            cleaned.append(match.group())
-    result["likely_techniques"] = cleaned
+    if not isinstance(result, dict):
+        return {"error": "Model response must be a JSON object."}
 
-    cited = cleaned
-    hallucinated = [t for t in cited if t not in valid_ids]
+    raw_techniques = result.get("likely_techniques", [])
+    if not isinstance(raw_techniques, list):
+        return {"error": "Model response has an invalid likely_techniques field."}
 
+    parsed_ids, invalid_ids = [], []
+    for item in raw_techniques:
+        value = str(item).strip()
+        if TID_RE.fullmatch(value):
+            parsed_ids.append(value)
+        else:
+            invalid_ids.append(value)
+
+    hallucinated = [t for t in parsed_ids if t not in valid_ids]
+    not_retrieved = [t for t in parsed_ids if t in valid_ids and t not in candidate_ids]
+    result["likely_techniques"] = [t for t in parsed_ids if t in valid_ids and t in candidate_ids]
+    result["_invalid_technique_values"] = invalid_ids
+    result["_not_retrieved_ids"] = not_retrieved
     result["_hallucinated_ids"] = hallucinated
     result["_iocs"] = iocs
     result["_candidates_shown"] = [c["id"] for c in candidates]
